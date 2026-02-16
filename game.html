@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aptech 3-Year Course Fee Calculator</title>
+<style>
+body{
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    margin:0;
+    padding:0;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    min-height:100vh;
+}
+.container{
+    background:#1e293b;
+    padding:30px;
+    border-radius:16px;
+    width:520px;
+    margin-top:30px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.7);
+    transition: transform 0.3s;
+}
+.container:hover{
+    transform: scale(1.02);
+}
+h2{
+    text-align:center;
+    margin-bottom:25px;
+    color:#22c55e;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+}
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:8px;
+    border:none;
+    background:#334155;
+    color:white;
+    font-size:15px;
+    transition:0.3s;
+}
+input:focus{
+    background:#475569;
+    outline:none;
+}
+button{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    font-weight:bold;
+    color:white;
+    cursor:pointer;
+    background: #22c55e;
+    transition:0.3s;
+}
+button:hover{
+    background:#16a34a;
+}
+.result{
+    margin-top:20px;
+    background:#020617;
+    padding:15px;
+    border-radius:10px;
+    text-align:left;
+    line-height:1.6;
+    font-size:14px;
+    color: aliceblue;
+    box-shadow: inset 0 0 10px rgba(34,197,94,0.3);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>"APTECH LANDHI"</h2>
+
+<input type="number" id="totalFee" placeholder="Total Course Fee (PKR)">
+<input type="number" id="admissionFee" placeholder="Admission / Registration Fee (PKR)">
+<input type="number" id="semesterFee" placeholder="Semester Fee (Every 6 Months, PKR)">
+
+<button onclick="calculateFee()">Calculate Fees</button>
+<button onclick="exportPDF()">Export PDF</button>
+
+<div class="result" id="output">
+Monthly Fee: — <br>Total Payable: — <br>Semester Fees Breakdown: —
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+function calculateFee(){
+let total = parseFloat(document.getElementById("totalFee").value);
+let admission = parseFloat(document.getElementById("admissionFee").value);
+let semFee = parseFloat(document.getElementById("semesterFee").value);
+
+if(!total || !admission || !semFee){
+alert("Please fill all fields");
+return;
+}
+
+// Course duration: 3 years = 36 months
+let months = 36;
+
+// Number of semesters: 36/6 = 6
+let numSemesters = 6;
+
+// Total semester fees
+let totalSemesterFees = semFee * numSemesters;
+
+// Total payable = course + admission + total semester fees
+let totalPayable = total + admission + totalSemesterFees;
+
+// Monthly fee = (course + admission) / 36 months
+let monthlyFee = (total + admission) / months;
+
+// Semester breakdown
+let semBreakdown = "";
+for(let i=1; i<=numSemesters; i++){
+semBreakdown += "Semester "+i+": PKR "+semFee+"\n";
+}
+
+document.getElementById("output").innerHTML=
+`<b>Monthly Fee:</b> PKR ${monthlyFee.toFixed(0)}<br>
+<b>Total Payable:</b> PKR ${totalPayable.toFixed(0)}<br>
+<b>Semester Fees Breakdown:</b><br>${semBreakdown.replace(/\n/g,'<br>')}`;
+
+// Save for PDF
+window.feeDetails = {total, admission, semFee, months, numSemesters, monthlyFee, totalSemesterFees, totalPayable, semBreakdown};
+}
+
+function exportPDF(){
+if(!window.feeDetails){ alert("Calculate first"); return; }
+const { jsPDF } = window.jspdf;
+let doc = new jsPDF();
+doc.setFontSize(16);
+doc.text("Aptech 3-Year Course Fee Report",20,20);
+doc.setFontSize(12);
+doc.text(`Total Course Fee: PKR ${window.feeDetails.total}`,20,30);
+doc.text(`Admission Fee: PKR ${window.feeDetails.admission}`,20,40);
+doc.text(`Course Duration: 36 Months (3 Years)`,20,50);
+doc.text(`Semester Fee (Every 6 Months): PKR ${window.feeDetails.semFee}`,20,60);
+doc.text(`Number of Semesters: ${window.feeDetails.numSemesters}`,20,70);
+doc.text(`Monthly Fee: PKR ${window.feeDetails.monthlyFee.toFixed(0)}`,20,80);
+doc.text(`Total Semester Fees: PKR ${window.feeDetails.totalSemesterFees}`,20,90);
+doc.text(`Total Payable: PKR ${window.feeDetails.totalPayable.toFixed(0)}`,20,100);
+
+let y=110;
+window.feeDetails.semBreakdown.split("\n").forEach(line=>{
+doc.text(line,20,y);
+y+=10;
+});
+
+doc.save("Aptech_3Year_Fee_Report.pdf");
+alert("PDF Exported!");
+}
+</script>
+
+</body>
+</html>
